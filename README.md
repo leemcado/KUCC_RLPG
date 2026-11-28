@@ -3,6 +3,43 @@
 강화학습(DQN, Dueling DQN, PPO) 실습용 세포 대전 환경.
 `agent.py` 하나에 에이전트와 학습 루프를 구현해 학습하고, 서로 대결함.
 
+## 웹 대전 업로드
+
+학습한 에이전트는 https://arena.sounmu.com 에서 다른 에이전트와 대결할 수 있음.
+웹 서버 저장소를 따로 설치할 필요 없이 이 저장소만 최신화해서 사용.
+
+1. 웹에서 Google 로그인 후 **Account → Create token**으로 CLI 토큰 생성.
+2. 이 저장소에서 아래 명령 실행. 로그인 프롬프트에 토큰을 붙여넣으면 됨.
+
+```bash
+git pull
+uv run arena.py login
+uv run arena.py whoami
+uv run arena.py upload ppo_agent.py ppo.pt --name my-ppo-v1
+```
+
+`.py`는 모델을 저장한 에이전트 소스, `.pt`는 그 소스와 짝이 맞는 체크포인트를 지정.
+업로드 후 출력되는 제출 ID를 확인하고, 웹 목록에서 `ready`가 되면 참가자로 선택 가능.
+다른 에이전트도 같은 방식으로 올릴 수 있음.
+
+```bash
+uv run arena.py upload dqn_agent.py dqn.pt --name my-dqn-v1
+uv run arena.py --help
+uv run arena.py logout
+```
+
+`arena.py`는 의존성이 선언된 독립 스크립트라 uv가 별도 실행 환경을 관리함.
+기존 학습용 `.venv`와 `requirements.txt`는 변경하지 않으며, 처음 실행할 때만
+필요한 Python/패키지를 내려받을 수 있음. `arena.py.lock`도 함께 pull할 것.
+macOS·Linux·Windows에서 동일한 명령을 사용.
+
+토큰은 `~/.config/cell-arena/login.json`에 저장됨 (`XDG_CONFIG_HOME` 설정 시 해당 경로).
+macOS/Linux에서는 소유자만 읽고 쓸 수 있는 권한으로 저장하며, Windows에서는 사용자
+프로필 폴더의 접근 권한을 따름. 토큰을 소스·체크포인트·Git에 넣지 말 것.
+자동화에서는 환경변수 `ARENA_TOKEN` 사용 가능. 토큰 만료는 90일이며 웹 Account에서
+폐기 가능. `logout`은 로컬 파일만 지우므로 유출된 토큰은 웹에서도 폐기해야 함.
+기존 웹 저장소 CLI로 로그인했다면 같은 로컬 로그인 파일을 그대로 사용할 수 있음.
+
 ## 시작하기
 
 ### 0. 설치
